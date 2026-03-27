@@ -1,0 +1,32 @@
+﻿services:
+  postgres:
+    image: postgres:15
+    container_name: sigesed_postgres
+    environment:
+      POSTGRES_USER: sigesed
+      POSTGRES_PASSWORD: sigesed123
+      POSTGRES_DB: sigeseddb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: sigesed_redis
+    ports:
+      - "6379:6379"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: sigesed_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@sigesed.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
