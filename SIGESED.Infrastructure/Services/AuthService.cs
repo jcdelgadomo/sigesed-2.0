@@ -35,7 +35,33 @@ namespace SIGESED.Infrastructure.Services
             if (!usuario.activo)
                 return null;
 
-            bool passwordValido = BCrypt.Net.BCrypt.Verify(loginDto.Password, usuario.password_hash);
+            bool passwordValido = false;
+
+            try
+            {
+                // Caso normal (hash BCrypt)
+                if (usuario.password_hash.StartsWith("$2"))
+                {
+                    passwordValido = BCrypt.Net.BCrypt.Verify(loginDto.Password, usuario.password_hash);
+                }
+                else
+                {
+                    // 🔥 Caso legacy (texto plano)
+                    if (usuario.password_hash == loginDto.Password)
+                    {
+                        passwordValido = true;
+
+                        // 🔥 Migración automática a hash
+                        usuario.password_hash = BCrypt.Net.BCrypt.HashPassword(loginDto.Password);
+                        _context.usuarios.Update(usuario);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            }
+            catch
+            {
+                return null;
+            }
 
             if (!passwordValido)
                 return null;
